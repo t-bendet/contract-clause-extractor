@@ -25,26 +25,26 @@ export function Analysis({
 }
 
 function Results({ response }: { response: ExtractResponse }) {
-  const r = response.result;
+  const { result } = response;
   // Optional in the schema (has a server-side default), so normalize once here.
-  const riskFlags = r.risk_flags ?? [];
+  const riskFlags = result.risk_flags ?? [];
   const fields: Array<[string, string]> = [
-    ["Document type", r.document_type],
-    ["Effective date", r.effective_date ?? "—"],
-    ["Governing law", r.governing_law ?? "—"],
-    ["Liability cap", r.liability_cap ?? "None stated"],
+    ["Document type", result.document_type],
+    ["Effective date", result.effective_date ?? "—"],
+    ["Governing law", result.governing_law ?? "—"],
+    ["Liability cap", result.liability_cap ?? "None stated"],
     [
       "Auto-renewal",
-      r.auto_renewal === null ? "—" : r.auto_renewal ? "Yes" : "No",
+      result.auto_renewal === null ? "—" : result.auto_renewal ? "Yes" : "No",
     ],
-    ["Confidentiality survives", r.confidentiality_period ?? "—"],
-    ["Term", r.term ?? "—"],
+    ["Confidentiality survives", result.confidentiality_period ?? "—"],
+    ["Term", result.term ?? "—"],
   ];
 
   return (
     <div className="results">
       <div className="parties">
-        {r.parties.map((party) => (
+        {result.parties.map((party) => (
           <div className="party-card" key={party.name}>
             <span className="party-name">{party.name}</span>
             <span className="party-role">{party.role}</span>

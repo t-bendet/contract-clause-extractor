@@ -12,7 +12,7 @@ export default function App() {
         <p className="subtitle">
           {import.meta.env.DEV
             ? "Paste a contract or upload a text file to extract metadata and risk flags."
-            : "Claude generated this analysis of a fictional NDA in advance. You’re viewing the saved result."}
+            : "Claude generated this analysis of a fictional NDA in advance. The risk flags quote excerpts. Read the full clauses for limits and exceptions."}
         </p>
       </header>
 
