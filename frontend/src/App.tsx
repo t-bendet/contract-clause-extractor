@@ -33,9 +33,15 @@ const analyses = import.meta.glob<ExtractResponse>("./generated/*.json", {
   import: "default",
 });
 
+type SampleId = keyof typeof catalog;
+
+function isSampleId(value: string): value is SampleId {
+  return Object.prototype.hasOwnProperty.call(catalog, value);
+}
+
 function Demo() {
-  const [id, setId] = useState("sample_nda");
-  const sample = catalog[id as keyof typeof catalog];
+  const [id, setId] = useState<SampleId>("sample_nda");
+  const sample = catalog[id];
   const document = documents[`../../samples/${id}.txt`];
   const response = analyses[`./generated/${id}.json`];
 
@@ -47,7 +53,10 @@ function Demo() {
           id="contract"
           value={id}
           aria-describedby="description"
-          onChange={(event) => setId(event.target.value)}
+          onChange={(event) => {
+            const value = event.target.value;
+            if (isSampleId(value)) setId(value);
+          }}
         >
           {Object.entries(catalog).map(([key, { name }]) => (
             <option key={key} value={key}>{name}</option>

@@ -49,6 +49,22 @@ class DemoTests(unittest.TestCase):
             with self.assertRaisesRegex(SystemExit, "headmaster_services_agreement: stale"):
                 check_demo(Path(directory))
 
+    def test_older_source_is_stale_even_when_the_quotes_still_match(self):
+        with TemporaryDirectory() as directory:
+            saved = json.loads((GENERATED / "sample_nda.json").read_bytes())
+            saved["source_sha256"] = "0" * 64
+            (Path(directory) / "sample_nda.json").write_text(json.dumps(saved))
+            with self.assertRaisesRegex(SystemExit, "sample_nda: stale"):
+                check_demo(Path(directory))
+
+    def test_non_verbatim_quote_is_rejected(self):
+        with TemporaryDirectory() as directory:
+            saved = json.loads((GENERATED / "sample_nda.json").read_bytes())
+            saved["result"]["risk_flags"][0]["quote"] = "each party ... all damages"
+            (Path(directory) / "sample_nda.json").write_text(json.dumps(saved))
+            with self.assertRaisesRegex(SystemExit, "sample_nda: unmatched quote"):
+                check_demo(Path(directory))
+
     def test_saved_analysis_matches_the_mutual_nda(self):
         root = Path(__file__).resolve().parents[1]
         nda = (root / "samples/sample_nda.txt").read_text(encoding="utf-8")

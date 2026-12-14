@@ -20,6 +20,14 @@ CATALOG = json.loads((SAMPLES / "index.json").read_text(encoding="utf-8"))
 class SavedAnalysis(ExtractResponse):
     source_sha256: str
 
+    def verify_source(self, text: str) -> None:
+        if self.source_sha256 != source_digest(text):
+            raise ValueError("stale analysis or wrong contract")
+        source = " ".join(text.split())
+        for flag in self.result.risk_flags:
+            if not flag.quote.strip() or " ".join(flag.quote.split()) not in source:
+                raise ValueError(f"unmatched quote for {flag.clause_type}")
+
 
 def source_digest(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
@@ -34,6 +42,10 @@ def generate_demo(output: Path, sample: str = "sample_nda") -> None:
     text = source.read_text(encoding="utf-8")
     response = extract_contract(ExtractRequest(text=text))
     saved = SavedAnalysis(**response.model_dump(), source_sha256=source_digest(text))
+    try:
+        saved.verify_source(text)
+    except ValueError as error:
+        raise SystemExit(f"{sample}: {error}. Kept the existing analysis.") from error
     output.write_text(saved.model_dump_json(indent=2) + "\n", encoding="utf-8")
     print(f"Wrote {output}. Review the metadata and quotes against {source}.")
 
@@ -50,12 +62,7 @@ def check_demo(directory: Path = GENERATED) -> None:
                 saved = SavedAnalysis.model_validate_json(output.read_bytes(), strict=True)
             except ValidationError as error:
                 raise ValueError(f"invalid saved analysis: {error}") from error
-            if saved.source_sha256 != source_digest(text):
-                raise ValueError("stale analysis or wrong contract")
-            source = " ".join(text.split())
-            for flag in saved.result.risk_flags:
-                if not flag.quote.strip() or " ".join(flag.quote.split()) not in source:
-                    raise ValueError(f"unmatched quote for {flag.clause_type}")
+            saved.verify_source(text)
         except (OSError, ValueError) as error:
             errors.append(
                 f"{sample}: {error}\nRefresh with .venv/bin/python -m scripts.generate_demo {sample}"
