@@ -67,6 +67,7 @@ body {
 }
 
 .panel {
+  min-width: 0;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -97,6 +98,39 @@ body {
   border: 1px solid var(--border);
   border-radius: 999px;
   padding: 2px 10px;
+}
+
+/* ---------- sample document ---------- */
+
+.contract-text {
+  margin: 0;
+  max-height: 42vh;
+  overflow: auto;
+  font: 15px/1.6 Georgia, serif;
+  padding-right: 10px;
+}
+
+.contract-text p {
+  margin: 0 0 1em;
+}
+
+.contract-text p:first-child {
+  font-weight: bold;
+}
+
+.contract-text p:last-child {
+  white-space: pre-wrap;
+}
+
+@media (min-width: 901px) {
+  .document-panel {
+    position: sticky;
+    top: 20px;
+  }
+
+  .contract-text {
+    max-height: calc(100vh - 120px);
+  }
 }
 
 /* ---------- input panel ---------- */
@@ -241,6 +275,10 @@ textarea:focus {
   border: 1px solid var(--border);
   border-radius: 8px;
   padding: 10px 12px;
+}
+
+.meta-item:last-child {
+  grid-column: 1 / -1;
 }
 
 .meta-item dt {

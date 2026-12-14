@@ -36,7 +36,25 @@ Known simplifications (deliberate, it's an evening project): plain text input
 only (no PDF parsing), no eval suite, no auth/rate limiting, single-document
 extraction (no chunking for contracts beyond the context window).
 
-## Run it
+## Try the static demo
+
+The production build shows the fictional NDA alongside the analysis Claude
+generated in advance. It has no document input and needs no API key or backend.
+
+```bash
+pnpm --dir frontend install
+pnpm --dir frontend build
+pnpm --dir frontend preview
+```
+
+Serve `frontend/dist/` on any static host. Both the demo and local editor use
+`samples/sample_nda.txt`. To deliberately refresh the analysis after changing
+the NDA, complete the Python setup below, disable `STUB_MODE`, and run
+`.venv/bin/python -m scripts.generate_demo` from the repo root. This calls the
+live Claude API. Review the metadata, party roles, and quotes in
+`frontend/src/generated/sample_nda.json` against the NDA before committing.
+
+## Run the live editor locally
 
 One-time setup, then a single command runs both servers:
 
@@ -96,3 +114,15 @@ EOF
 
 `STUB_MODE=1 uvicorn app.main:app --reload` returns a canned response —
 useful for testing the API plumbing without credentials.
+
+## Verify the demo and editor offline
+
+After installing the Python and frontend dependencies, stop any local API on
+port 8000. The browser tests serve the production build first, then start Vite
+and FastAPI with `STUB_MODE=1` for the editor.
+
+```bash
+pnpm --dir frontend exec playwright install chromium --only-shell  # once
+.venv/bin/python -m unittest discover -s tests
+pnpm --dir frontend test
+```

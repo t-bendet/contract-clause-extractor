@@ -1,0 +1,94 @@
+import type { ReactNode } from "react";
+import type { ExtractResponse, RiskFlag } from "./types";
+
+export function Analysis({
+  response,
+  children,
+}: {
+  response: ExtractResponse | null;
+  children?: ReactNode;
+}) {
+  return (
+    <section className="panel results-panel">
+      <div className="panel-header">
+        <h2>Analysis</h2>
+        {response && (
+          <span className="model-badge">
+            {response.model}
+            {response.retried && " · retried"}
+          </span>
+        )}
+      </div>
+      {response ? <Results response={response} /> : children}
+    </section>
+  );
+}
+
+function Results({ response }: { response: ExtractResponse }) {
+  const r = response.result;
+  // Optional in the schema (has a server-side default), so normalize once here.
+  const riskFlags = r.risk_flags ?? [];
+  const fields: Array<[string, string]> = [
+    ["Document type", r.document_type],
+    ["Effective date", r.effective_date ?? "—"],
+    ["Governing law", r.governing_law ?? "—"],
+    ["Liability cap", r.liability_cap ?? "None stated"],
+    [
+      "Auto-renewal",
+      r.auto_renewal === null ? "—" : r.auto_renewal ? "Yes" : "No",
+    ],
+    ["Confidentiality survives", r.confidentiality_period ?? "—"],
+    ["Term", r.term ?? "—"],
+  ];
+
+  return (
+    <div className="results">
+      <div className="parties">
+        {r.parties.map((party) => (
+          <div className="party-card" key={party.name}>
+            <span className="party-name">{party.name}</span>
+            <span className="party-role">{party.role}</span>
+          </div>
+        ))}
+      </div>
+
+      <dl className="meta-grid">
+        {fields.map(([label, value]) => (
+          <div className="meta-item" key={label}>
+            <dt>{label}</dt>
+            <dd>{value}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <h3 className="risks-title">
+        Risk flags
+        <span className="risks-count">{riskFlags.length}</span>
+      </h3>
+      {riskFlags.length === 0 ? (
+        <p className="hint">No risks flagged.</p>
+      ) : (
+        <ul className="risk-list">
+          {riskFlags.map((flag) => (
+            <RiskCard key={`${flag.clause_type}-${flag.quote}`} flag={flag} />
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+function RiskCard({ flag }: { flag: RiskFlag }) {
+  return (
+    <li className={`risk-card risk-${flag.risk_level}`}>
+      <div className="risk-card-header">
+        <span className="risk-type">{flag.clause_type}</span>
+        <span className={`risk-chip chip-${flag.risk_level}`}>
+          {flag.risk_level}
+        </span>
+      </div>
+      <blockquote>“{flag.quote}”</blockquote>
+      <p className="risk-rationale">{flag.rationale}</p>
+    </li>
+  );
+}
