@@ -59,7 +59,12 @@ cd frontend
 npm run build   # tsc -b && vite build
 ```
 
-There is no test suite in this repo (no eval suite either — a known, deliberate simplification).
+Offline tests (install Chromium once with `pnpm --dir frontend exec playwright install chromium --only-shell`):
+
+```bash
+.venv/bin/python -m unittest discover -s tests
+pnpm --dir frontend test  # static build followed by live editor with a stub API on port 8000
+```
 
 ## Architecture
 
@@ -89,7 +94,8 @@ React UI ──POST /extract──> FastAPI ──> Claude (strict JSON prompt) 
 
 **Frontend (`frontend/src/`):**
 
-- `App.tsx` — single-page UI: textarea/file-upload input, "Load sample NDA" button (fetches `samples/sample_nda.txt` served statically), analyze button, and results rendering (parties, metadata grid, risk flag cards).
+- `App.tsx` — production shows `samples/sample_nda.txt` and the saved Claude response in `generated/sample_nda.json`. Regenerate only deliberately with `.venv/bin/python -m scripts.generate_demo` (live API call). Review against the NDA before committing.
+- `LiveExtractor.tsx` — development editor for pasted text, uploads, and the same sample NDA. Both modes render results through `Analysis.tsx`.
 - `api.ts` — thin fetch wrapper for `POST /extract`; throws on non-OK responses using the FastAPI error `detail`.
 - `types.ts` — hand-written aliases over the generated OpenAPI types; don't hand-edit `generated/api.d.ts` itself, regenerate it instead.
 - Vite dev server proxies `/extract` and `/health` to `localhost:8000` (see `frontend/vite.config.ts`), so no CORS config is needed in dev.

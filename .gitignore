@@ -9,3 +9,6 @@ frontend/package-lock.json
 INTERVIEW_PREP.md
 .dev.vars*
 .wrangler/
+
+frontend/test-results/
+frontend/playwright-report/

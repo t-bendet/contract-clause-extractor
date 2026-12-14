@@ -1,0 +1,43 @@
+{
+  "result": {
+    "document_type": "NDA",
+    "parties": [
+      {
+        "name": "Acme Corp",
+        "role": "Disclosing Party / Receiving Party"
+      },
+      {
+        "name": "Beta Ltd",
+        "role": "Disclosing Party / Receiving Party"
+      }
+    ],
+    "effective_date": "2026-01-15",
+    "term": "2 years, automatically renewing for successive one-year periods",
+    "governing_law": "State of Delaware",
+    "liability_cap": null,
+    "auto_renewal": true,
+    "confidentiality_period": "5 years",
+    "risk_flags": [
+      {
+        "clause_type": "Liability",
+        "quote": "each party shall be liable for all damages arising hereunder, whether direct, indirect, incidental, or consequential",
+        "risk_level": "high",
+        "rationale": "Liability is uncapped and extends to indirect and consequential damages, exposing both parties to unlimited financial risk."
+      },
+      {
+        "clause_type": "Auto-renewal",
+        "quote": "shall automatically renew for successive one-year periods unless either party provides written notice of non-renewal at least sixty (60) days prior to the end of the then-current term",
+        "risk_level": "medium",
+        "rationale": "The agreement automatically renews unless proactive notice is given, which can lead to unintended continuation of obligations."
+      },
+      {
+        "clause_type": "Non-solicitation",
+        "quote": "During the term of this Agreement and for eighteen (18) months thereafter, neither party shall solicit for employment any employee of the other party",
+        "risk_level": "low",
+        "rationale": "An 18-month non-solicitation period post-termination is longer than typical NDA provisions and may restrict hiring flexibility."
+      }
+    ]
+  },
+  "model": "claude-sonnet-5",
+  "retried": false
+}
