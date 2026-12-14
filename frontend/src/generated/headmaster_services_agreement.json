@@ -1,0 +1,68 @@
+{
+  "result": {
+    "document_type": "MSA",
+    "parties": [
+      {
+        "name": "Albus Percival Wulfric Brian Dumbledore (Hogwarts School of Witchcraft and Wizardry)",
+        "role": "Client"
+      },
+      {
+        "name": "Severus Snape",
+        "role": "Provider"
+      }
+    ],
+    "effective_date": "1996-08-01",
+    "term": "Commences on the Effective Date and terminates upon completion of the Final Deliverable",
+    "governing_law": "Wizarding Law of Great Britain",
+    "liability_cap": null,
+    "auto_renewal": null,
+    "confidentiality_period": "Survives the death of either party indefinitely",
+    "risk_flags": [
+      {
+        "clause_type": "Non-mutual Termination Rights",
+        "quote": "Provider may not terminate this Agreement for any reason, including conscience, reputational harm, or being widely despised by colleagues and students. Client may terminate at will, or by dying, whichever comes first.",
+        "risk_level": "high",
+        "rationale": "Termination rights are entirely one-sided in favor of Client, with Provider having no exit option whatsoever."
+      },
+      {
+        "clause_type": "Uncapped Liability / Extreme Penalty",
+        "quote": "Provider acknowledges that failure to perform shall result in immediate death, which the parties agree constitutes liquidated damages and not a penalty.",
+        "risk_level": "high",
+        "rationale": "The liability for non-performance is uncapped and disproportionate, framed as death rather than a monetary remedy."
+      },
+      {
+        "clause_type": "Non-mutual Indemnification",
+        "quote": "Client provides no reciprocal indemnity.",
+        "risk_level": "high",
+        "rationale": "Indemnification obligations run only from Provider to Client with no reciprocal protection, creating a severe imbalance."
+      },
+      {
+        "clause_type": "Broad IP Assignment",
+        "quote": "All spells, potions improvements, and marginalia authored by Provider, whether before or during the term, including works signed as the Half-Blood Prince, are hereby assigned to Client in perpetuity, without attribution or royalty.",
+        "risk_level": "high",
+        "rationale": "The IP assignment is overly broad, covering pre-existing works, has no time limit, and provides no compensation or attribution to Provider."
+      },
+      {
+        "clause_type": "Unlimited/Perpetual Confidentiality",
+        "quote": "This obligation survives the death of either party indefinitely and binds Provider's memories, whether kept in his head or extracted into a Pensieve.",
+        "risk_level": "high",
+        "rationale": "Confidentiality obligations are indefinite and unusually extend beyond death and into the Provider's memories, far exceeding standard reasonable survival periods."
+      },
+      {
+        "clause_type": "Unilateral Dispute Resolution",
+        "quote": "Disputes shall be resolved exclusively by Client, whose decisions are final, binding, and typically explained only years later, after it is too late to object.",
+        "risk_level": "high",
+        "rationale": "Dispute resolution is entirely controlled by one party with no neutral forum or right to timely objection, denying Provider due process."
+      },
+      {
+        "clause_type": "No Compensation / Waiver of Renegotiation",
+        "quote": "Provider shall receive no additional compensation beyond his existing teaching salary, the parties agreeing that absolution, redemption, and the memory of Lily Potter constitute adequate and irrevocable consideration. Provider waives any right to renegotiate.",
+        "risk_level": "medium",
+        "rationale": "Provider receives no tangible compensation for high-risk services and waives any future renegotiation rights, creating an inequitable bargain."
+      }
+    ]
+  },
+  "model": "claude-sonnet-5",
+  "retried": false,
+  "source_sha256": "8a99021bcf4b91bcce5086c425cd5954a5aa86895db5b597f2ee2c03f1eb0b2d"
+}

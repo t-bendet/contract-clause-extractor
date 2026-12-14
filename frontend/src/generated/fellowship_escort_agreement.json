@@ -1,0 +1,74 @@
+{
+  "result": {
+    "document_type": "Services Agreement",
+    "parties": [
+      {
+        "name": "Fellowship of the Ring",
+        "role": "Fellowship"
+      },
+      {
+        "name": "Boromir, son of Denethor II",
+        "role": "Contractor"
+      }
+    ],
+    "effective_date": "3018-12-25",
+    "term": "Until the Deliverable is destroyed, or until Contractor's death, whichever occurs first; no early termination for convenience",
+    "governing_law": "Gondor (except matters concerning the Deliverable, governed by whoever currently holds it)",
+    "liability_cap": null,
+    "auto_renewal": true,
+    "confidentiality_period": "In perpetuity, throughout all Ages of Middle-earth",
+    "risk_flags": [
+      {
+        "clause_type": "Liability",
+        "quote": "Contractor's liability for breach of Section 4 shall be unlimited.",
+        "risk_level": "high",
+        "rationale": "Unlimited, uncapped liability exposes Contractor to unbounded risk with no monetary ceiling."
+      },
+      {
+        "clause_type": "Liability",
+        "quote": "The Fellowship makes no warranties, express or implied, regarding Contractor's survival, and expressly disclaims all liability for consequential damages, including the fall of Gondor.",
+        "risk_level": "high",
+        "rationale": "One-sided disclaimer of all liability and warranties is non-mutual and leaves Contractor with no recourse for harm."
+      },
+      {
+        "clause_type": "Non-compete",
+        "quote": "During the term of this Agreement and for one hundred (100) years thereafter, Contractor shall not provide escort, protection, or artifact-transport services to any competing dark lord, wizard of many colours, or other enterprise seeking dominion over Middle-earth.",
+        "risk_level": "high",
+        "rationale": "A 100-year post-term non-compete is extraordinarily long and likely unenforceable or overly restrictive."
+      },
+      {
+        "clause_type": "Confidentiality",
+        "quote": "This confidentiality obligation shall survive termination of this Agreement in perpetuity, throughout all Ages of Middle-earth.",
+        "risk_level": "high",
+        "rationale": "A perpetual, indefinite confidentiality survival period is unusually long and difficult to enforce or justify."
+      },
+      {
+        "clause_type": "Auto-renewal",
+        "quote": "this Agreement shall automatically renew for successive Ages unless the Council of Elrond provides written notice of non-renewal delivered by Eagle no fewer than ninety (90) days before the end of the then-current Age.",
+        "risk_level": "medium",
+        "rationale": "Automatic renewal for indefinite successive terms with a narrow notice window and unusual delivery method creates renewal risk."
+      },
+      {
+        "clause_type": "Compensation / Mutuality",
+        "quote": "Contractor shall receive no monetary compensation. All Services are rendered in consideration of the continued existence of the free peoples of Middle-earth, the value of which the parties agree is incalculable and therefore unenforceable.",
+        "risk_level": "high",
+        "rationale": "Lack of monetary consideration combined with an express disclaimer of enforceability raises questions about contract validity and mutuality of obligation."
+      },
+      {
+        "clause_type": "Termination",
+        "quote": "There shall be no early termination for convenience.",
+        "risk_level": "medium",
+        "rationale": "Absence of any termination for convenience right binds Contractor indefinitely with no exit mechanism."
+      },
+      {
+        "clause_type": "Governing Law",
+        "quote": "matters concerning the Deliverable shall be governed by the laws of whoever currently holds it, which the parties acknowledge is a red flag",
+        "risk_level": "high",
+        "rationale": "A floating, possession-dependent choice of law creates unpredictable and potentially manipulable governing law, as the parties themselves acknowledge."
+      }
+    ]
+  },
+  "model": "claude-sonnet-5",
+  "retried": false,
+  "source_sha256": "7228339c172d0557566e65c8a5744422aa1ec2d7b42553c88357262db97eaf73"
+}

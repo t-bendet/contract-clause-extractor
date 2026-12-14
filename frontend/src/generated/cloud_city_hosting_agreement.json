@@ -1,0 +1,68 @@
+{
+  "result": {
+    "document_type": "Hosting and Non-Interference Agreement",
+    "parties": [
+      {
+        "name": "Galactic Empire (acting through Lord Darth Vader)",
+        "role": "Provider"
+      },
+      {
+        "name": "Lando Calrissian",
+        "role": "Customer"
+      }
+    ],
+    "effective_date": null,
+    "term": "This Agreement continues until Provider no longer finds it useful.",
+    "governing_law": "Imperial law as interpreted by Provider in his sole discretion",
+    "liability_cap": "Provider's aggregate liability under this Agreement is zero credits.",
+    "auto_renewal": null,
+    "confidentiality_period": null,
+    "risk_flags": [
+      {
+        "clause_type": "Unilateral Amendment",
+        "quote": "Provider may alter the Deal at any time, in any respect, without notice, consent, or consideration.",
+        "risk_level": "high",
+        "rationale": "Allows one party to change any term of the agreement unilaterally without the other party's consent."
+      },
+      {
+        "clause_type": "Liability",
+        "quote": "Provider's aggregate liability under this Agreement is zero credits. Customer's liability is unlimited and may extend to administrative staff, Wookiees, and protocol droids, whether intact or in pieces.",
+        "risk_level": "high",
+        "rationale": "Liability is entirely one-sided, with Provider bearing none and Customer bearing unlimited exposure."
+      },
+      {
+        "clause_type": "Termination Rights",
+        "quote": "Customer has no termination rights. Provider may terminate at any time, for any reason, or for no reason, with or without Force-choke.",
+        "risk_level": "high",
+        "rationale": "Termination rights are entirely non-mutual, leaving Customer with no ability to exit the agreement."
+      },
+      {
+        "clause_type": "Governing Law / Dispute Resolution",
+        "quote": "This Agreement is governed by Imperial law as interpreted by Provider in his sole discretion.",
+        "risk_level": "high",
+        "rationale": "Provider's unilateral control over interpretation of governing law and choice of venue eliminates any neutral dispute resolution."
+      },
+      {
+        "clause_type": "Data Privacy / Consent",
+        "quote": "Provider may carbon-freeze any Guest for data retention purposes. Frozen Guests shall be deemed adequately preserved for shipping to third-party collectors (Jabba Desilijic Tiure) without further consent.",
+        "risk_level": "high",
+        "rationale": "Permits irreversible processing and third-party transfer of personal data/individuals without consent and disclaims resulting harm."
+      },
+      {
+        "clause_type": "Non-Disparagement",
+        "quote": "This obligation survives termination for twenty (20) standard years.",
+        "risk_level": "medium",
+        "rationale": "An unusually long survival period for a non-mutual non-disparagement obligation restricting factual speech."
+      },
+      {
+        "clause_type": "Remedies / Service Levels",
+        "quote": "The sole remedy for any service failure is Customer's ability to pray Provider does not alter the Deal any further.",
+        "risk_level": "high",
+        "rationale": "Eliminates any meaningful remedy for Customer in the event of Provider's non-performance."
+      }
+    ]
+  },
+  "model": "claude-sonnet-5",
+  "retried": false,
+  "source_sha256": "f61ce90e44b70e0b0a5194cce41274f57e1c4cde134c8734b86d5eb3eb971975"
+}

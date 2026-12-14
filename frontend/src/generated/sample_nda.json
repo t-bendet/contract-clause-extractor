@@ -39,5 +39,6 @@
     ]
   },
   "model": "claude-sonnet-5",
-  "retried": false
+  "retried": false,
+  "source_sha256": "bc0d5a7d85e9a480e0771bd799531f1cc74bf9328cc932dd456475651f7cb1f0"
 }

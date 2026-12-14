@@ -102,7 +102,7 @@ React UI ──POST /extract──> FastAPI ──> Claude (strict JSON prompt) 
 
 **Frontend (`frontend/src/`):**
 
-- `App.tsx` — production shows `samples/sample_nda.txt` and the saved Claude response in `generated/sample_nda.json`. Regenerate only deliberately with `.venv/bin/python -m scripts.generate_demo` (live API call). Review against the NDA before committing.
+- `App.tsx` — production pairs the contracts in `samples/index.json` with saved Claude responses in `frontend/src/generated/`. Check offline with `.venv/bin/python -m scripts.generate_demo --check`. Regenerate only deliberately with `.venv/bin/python -m scripts.generate_demo <sample_stem>` (live API call). Review against the source before committing.
 - `LiveExtractor.tsx` — development editor for pasted text, uploads, and the same sample NDA. Both modes render results through `Analysis.tsx`.
 - `api.ts` — thin fetch wrapper for `POST /extract`; throws on non-OK responses using the FastAPI error `detail`.
 - `types.ts` — hand-written aliases over the generated OpenAPI types; don't hand-edit `generated/api.d.ts` itself, regenerate it instead.
