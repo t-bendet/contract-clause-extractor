@@ -1,0 +1,56 @@
+{
+  "result": {
+    "document_type": "Coexistence and Non-Aggression Agreement",
+    "parties": [
+      {
+        "name": "Harvey Reginald Specter",
+        "role": "Senior Partner"
+      },
+      {
+        "name": "Louis Marlowe Litt",
+        "role": "Senior Partner"
+      }
+    ],
+    "effective_date": "2013-06-15",
+    "term": "1 year, auto-renewing for successive one-year terms",
+    "governing_law": "State of New York",
+    "liability_cap": "Remedies limited to apology, public acknowledgment, or arbitration; no liability for consequential damages",
+    "auto_renewal": true,
+    "confidentiality_period": "99 years (mudding appointments confidentiality)",
+    "risk_flags": [
+      {
+        "clause_type": "Auto-renewal",
+        "quote": "shall renew automatically for successive one-year terms unless either party provides written notice of non-renewal at least thirty (30) days prior to renewal",
+        "risk_level": "medium",
+        "rationale": "The agreement automatically renews absent timely notice, which can trap parties into unwanted extensions."
+      },
+      {
+        "clause_type": "Confidentiality",
+        "quote": "subject to a strict confidentiality obligation surviving termination of this Agreement for ninety-nine (99) years",
+        "risk_level": "high",
+        "rationale": "A 99-year confidentiality survival period is extraordinarily long and unusual compared to standard practice."
+      },
+      {
+        "clause_type": "Liability Limitation",
+        "quote": "Neither party shall be liable for consequential damages, hurt feelings, or ruined ballet evenings.",
+        "risk_level": "medium",
+        "rationale": "Broad exclusion of consequential damages combined with non-monetary remedies severely limits recourse for breach."
+      },
+      {
+        "clause_type": "Client Ownership",
+        "quote": "Clients originated by a party remain that party's clients in perpetuity, regardless of merit, effort, or which party actually performs the work.",
+        "risk_level": "medium",
+        "rationale": "Perpetual, non-negotiable client ownership regardless of actual contribution could create ongoing inequity and disputes."
+      },
+      {
+        "clause_type": "Dispute Resolution",
+        "quote": "binding arbitration before Jessica Pearson, whose ruling is final and whose disappointment is a penalty the parties agree exceeds any monetary damages",
+        "risk_level": "high",
+        "rationale": "Designating a single non-neutral internal party as final, binding arbitrator with no appeal raises serious due process and impartiality concerns."
+      }
+    ]
+  },
+  "model": "claude-sonnet-5",
+  "retried": false,
+  "source_sha256": "90f249e1530778926da964e7981601a1d9577e7252ff0ad70b6b38cd15af17b8"
+}

@@ -38,8 +38,8 @@ extraction (no chunking for contracts beyond the context window).
 
 ## Try the static demo
 
-The production build shows the fictional NDA alongside the analysis Claude
-generated in advance. It has no document input and needs no API key or backend.
+Choose from five fictional contracts to read each document alongside its saved
+Claude analysis. Building and browsing the demo require no API key or backend.
 
 ```bash
 pnpm --dir frontend install
@@ -47,12 +47,26 @@ pnpm --dir frontend build
 pnpm --dir frontend preview
 ```
 
-Serve `frontend/dist/` on any static host. Both the demo and local editor use
-`samples/sample_nda.txt`. To deliberately refresh the analysis after changing
-the NDA, complete the Python setup below, disable `STUB_MODE`, and run
-`.venv/bin/python -m scripts.generate_demo` from the repo root. This calls the
-live Claude API. Review the metadata, party roles, and quotes in
-`frontend/src/generated/sample_nda.json` against the NDA before committing.
+Serve `frontend/dist/` on any static host. The selector uses the names and
+descriptions in `samples/index.json`. Each key names a contract in `samples/`
+and its saved response in `frontend/src/generated/`.
+
+After Python setup, check all saved responses offline from the repo root.
+The check validates the response schema and compares the source text with
+the SHA-256 digest recorded at extraction time.
+
+```bash
+.venv/bin/python -m scripts.generate_demo --check
+```
+
+To refresh one contract, disable `STUB_MODE`, configure the API key and pass
+the filename without `.txt`. This command calls Claude and replaces the saved
+analysis for that sample. Review the parties, metadata, quotes and rationales
+against the source before committing.
+
+```bash
+.venv/bin/python -m scripts.generate_demo cloud_city_hosting_agreement
+```
 
 ## Run the live editor locally
 

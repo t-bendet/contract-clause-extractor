@@ -102,6 +102,33 @@ body {
 
 /* ---------- sample document ---------- */
 
+.sample-picker {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  font-size: 14px;
+}
+
+.sample-picker label {
+  font-weight: 600;
+}
+
+.sample-picker select {
+  max-width: 100%;
+  padding: 9px 12px;
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.sample-picker span {
+  color: var(--text-muted);
+}
+
 .contract-text {
   margin: 0;
   max-height: 42vh;

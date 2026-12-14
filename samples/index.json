@@ -1,0 +1,22 @@
+{
+  "sample_nda": {
+    "name": "Sample NDA",
+    "description": "Acme and Beta exchange confidential information under a mutual NDA."
+  },
+  "cloud_city_hosting_agreement": {
+    "name": "Cloud City Hosting",
+    "description": "Lando negotiates a deal that the Empire can change at any time."
+  },
+  "fellowship_escort_agreement": {
+    "name": "Fellowship Escort",
+    "description": "Boromir agrees to protect the Ring-bearer and keep the route secret forever."
+  },
+  "headmaster_services_agreement": {
+    "name": "Headmaster Services",
+    "description": "Snape promises Dumbledore secrecy and backs his services with an Unbreakable Vow."
+  },
+  "specter_litt_coexistence_agreement": {
+    "name": "Specter Litt Coexistence",
+    "description": "Two senior partners set rules for sharing associates, clients and credit."
+  }
+}

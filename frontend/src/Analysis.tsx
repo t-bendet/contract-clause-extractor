@@ -9,9 +9,9 @@ export function Analysis({
   children?: ReactNode;
 }) {
   return (
-    <section className="panel results-panel">
+    <section className="panel results-panel" aria-labelledby="analysis-title">
       <div className="panel-header">
-        <h2>Analysis</h2>
+        <h2 id="analysis-title">Analysis</h2>
         {response && (
           <span className="model-badge">
             {response.model}

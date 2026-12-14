@@ -1,0 +1,74 @@
+{
+  "result": {
+    "document_type": "Services Agreement (Escort and Protection)",
+    "parties": [
+      {
+        "name": "Fellowship of the Ring",
+        "role": "Fellowship / Client"
+      },
+      {
+        "name": "Boromir, son of Denethor II, Steward-Prince of Gondor",
+        "role": "Contractor"
+      }
+    ],
+    "effective_date": "3018-12-25",
+    "term": "Until the Deliverable is destroyed or Contractor's death, whichever occurs first; no early termination for convenience",
+    "governing_law": "Gondor (except matters concerning the Deliverable, which are governed by the laws of whoever currently holds it)",
+    "liability_cap": null,
+    "auto_renewal": true,
+    "confidentiality_period": "In perpetuity, throughout all Ages of Middle-earth",
+    "risk_flags": [
+      {
+        "clause_type": "Liability",
+        "quote": "Contractor's liability for breach of Section 4 shall be unlimited.",
+        "risk_level": "high",
+        "rationale": "Unlimited liability exposes Contractor to unbounded financial or personal risk with no cap."
+      },
+      {
+        "clause_type": "Liability",
+        "quote": "The Fellowship makes no warranties, express or implied, regarding Contractor's survival, and expressly disclaims all liability for consequential damages, including the fall of Gondor.",
+        "risk_level": "high",
+        "rationale": "One-sided disclaimer of all warranties and consequential damages shifts all risk to Contractor with no reciprocal protection."
+      },
+      {
+        "clause_type": "Non-compete",
+        "quote": "During the term of this Agreement and for one hundred (100) years thereafter, Contractor shall not provide escort, protection, or artifact-transport services to any competing dark lord, wizard of many colours, or other enterprise seeking dominion over Middle-earth.",
+        "risk_level": "high",
+        "rationale": "A 100-year post-termination non-compete is an extraordinarily long and likely unenforceable restriction on Contractor's future activities."
+      },
+      {
+        "clause_type": "Auto-renewal",
+        "quote": "this Agreement shall automatically renew for successive Ages unless the Council of Elrond provides written notice of non-renewal delivered by Eagle no fewer than ninety (90) days before the end of the then-current Age.",
+        "risk_level": "high",
+        "rationale": "Automatic renewal for successive Ages with an impractical notice mechanism (via Eagle) creates risk of indefinite, unintended continuation of obligations."
+      },
+      {
+        "clause_type": "Confidentiality",
+        "quote": "This confidentiality obligation shall survive termination of this Agreement in perpetuity, throughout all Ages of Middle-earth.",
+        "risk_level": "high",
+        "rationale": "A perpetual, unlimited confidentiality obligation with no sunset clause is unusually broad and burdensome."
+      },
+      {
+        "clause_type": "Compensation / Enforceability",
+        "quote": "Contractor shall receive no monetary compensation. All Services are rendered in consideration of the continued existence of the free peoples of Middle-earth, the value of which the parties agree is incalculable and therefore unenforceable.",
+        "risk_level": "high",
+        "rationale": "Lack of monetary consideration and an admission that the consideration is unenforceable raises serious doubts about the contract's enforceability."
+      },
+      {
+        "clause_type": "Termination Rights",
+        "quote": "There shall be no early termination for convenience.",
+        "risk_level": "medium",
+        "rationale": "Contractor is denied any ability to exit the agreement voluntarily, creating a non-mutual and potentially indefinite obligation."
+      },
+      {
+        "clause_type": "Governing Law",
+        "quote": "matters concerning the Deliverable shall be governed by the laws of whoever currently holds it, which the parties acknowledge is a red flag",
+        "risk_level": "high",
+        "rationale": "A floating, possessor-dependent choice of law creates unpredictable and self-acknowledged problematic jurisdictional exposure."
+      }
+    ]
+  },
+  "model": "claude-sonnet-5",
+  "retried": false,
+  "source_sha256": "7228339c172d0557566e65c8a5744422aa1ec2d7b42553c88357262db97eaf73"
+}
