@@ -6,6 +6,14 @@ This file provides guidance to coding agents working in this repository.
 
 A full-stack app that extracts structured metadata and risk flags from contracts. Backend: FastAPI + Claude (Anthropic API). Frontend: React + TypeScript (Vite). Built as a small evening/portfolio project — deliberately scoped, not a production system (see "Known simplifications" below).
 
+## Git workflow
+
+1. Before editing, run `git status -sb`. Preserve unrelated work and reuse a branch only when continuing the same change.
+2. For each independent change, fetch `origin/main` and create a branch from it. Include the issue number when available (e.g. `feat/3-precomputed-nda-demo` or `docs/branch-workflow`).
+3. Confirm the task branch is checked out before committing. Keep implementation and review fixes on that branch. Never commit or push directly to `main`.
+4. After verification, push the branch and open or update its PR against `main`. Include `Closes #<number>` when the PR resolves an issue.
+5. Merge only with explicit user approval.
+
 ## Commands
 
 Setup (one-time):
