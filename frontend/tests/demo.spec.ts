@@ -207,6 +207,7 @@ test("unavailable clipboard leaves JSON selectable for manual copying", async ({
   await page.addInitScript(() => Object.defineProperty(navigator, "clipboard", { value: undefined }));
   await page.goto("/");
   await page.getByRole("button", { name: "View JSON" }).click();
+  await page.getByRole("button", { name: "Collapse all" }).click();
   await page.getByRole("button", { name: "Copy JSON" }).click();
   await expect(page.getByRole("status")).toContainText("copy it manually");
   await page.getByRole("code").selectText();
@@ -220,4 +221,39 @@ test("mobile keyboard users can read how the demo works and return to their samp
   await picker.selectOption({ label: "Cloud City Hosting" });
   await checkDemoGuide(page);
   await expect(page.getByRole("region", { name: "Cloud City Hosting" })).toBeVisible();
+});
+
+test("folding JSON keeps the full response available to copy", async ({ page }) => {
+  await page.context().grantPermissions(["clipboard-write", "clipboard-read"]);
+  await page.goto("/");
+  await page.getByRole("button", { name: "View JSON" }).click();
+  const flags = page.getByRole("button", { name: "risk_flags, 3 items", exact: true });
+  await expect(flags).toHaveAttribute("aria-expanded", "true");
+  await flags.press("Enter");
+  const code = page.getByRole("code");
+  await expect(code).not.toContainText("Liability");
+  await expect(code).toContainText("Acme Corp");
+  await page.getByRole("button", { name: "Collapse all" }).click();
+  await expect(code).not.toContainText("Acme Corp");
+  await page.getByRole("button", { name: "Copy JSON" }).click();
+  await expect(page.getByRole("status")).toContainText("Copied");
+  expect(JSON.parse(await page.evaluate(() => navigator.clipboard.readText()))).toEqual(ndaResponse);
+  await page.getByRole("button", { name: "Expand all" }).click();
+  expect(JSON.parse(await code.innerText())).toEqual(ndaResponse);
+});
+
+test("arrow keys navigate and fold JSON branches", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "View JSON" }).click();
+  const parties = page.getByRole("button", { name: "parties, 2 items" });
+  await parties.press("ArrowRight");
+  const first = page.getByRole("button", { name: "parties[0]" });
+  await expect(first).toBeFocused();
+  await first.press("ArrowLeft");
+  await expect(first).toHaveAttribute("aria-expanded", "false");
+  await first.press("ArrowDown");
+  await expect(page.getByRole("button", { name: "parties[1]" })).toBeFocused();
+  await page.keyboard.press("ArrowUp");
+  await page.keyboard.press("ArrowLeft");
+  await expect(parties).toBeFocused();
 });

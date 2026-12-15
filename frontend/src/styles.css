@@ -483,10 +483,70 @@ textarea:focus {
 
 .json-response {
   margin: 0;
-  padding: 14px;
+  padding: 14px 12px 14px 32px;
+  line-height: 1.85;
   border-radius: 8px;
   background: var(--bg);
   font-size: 13px;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+
+.json-line {
+  position: relative;
+  border-radius: 4px;
+}
+
+.json-line:hover,
+.json-line:focus-within {
+  background: var(--accent-soft);
+}
+
+.json-key { color: #4236af; }
+.json-string { color: #146447; }
+.json-literal { color: #964607; }
+
+.json-toggle {
+  display: inline-block;
+  vertical-align: middle;
+  margin-left: -24px;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.json-toggle:hover,
+.json-toggle:focus-visible {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.json-toggle::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(-45deg);
+}
+
+.json-toggle[aria-expanded="true"]::before {
+  transform: translateY(-2px) rotate(45deg);
+}
+
+/* Generated content keeps the badge out of manually selected JSON. */
+.json-count::after {
+  content: attr(data-count);
+  margin-left: 8px;
+  padding: 1px 6px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  color: var(--accent-hover);
+  font: 600 12px system-ui, sans-serif;
 }
