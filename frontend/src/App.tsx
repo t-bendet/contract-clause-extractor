@@ -14,14 +14,45 @@ export default function App() {
         <p className="subtitle">
           {import.meta.env.DEV
             ? "Paste a contract or upload a text file to extract metadata and risk flags."
-            : "Claude generated these analyses of fictional contracts in advance. Risk flags can overstate what a clause says. Check each quote against the full text."}
+            : "Claude generated these analyses of fictional contracts in advance. AI can misread a clause. Check each finding against the original text before relying on it. This demo does not provide legal advice."}
         </p>
+        {!import.meta.env.DEV && <DemoGuide />}
       </header>
 
       <main className="layout">
         {import.meta.env.DEV ? <LiveExtractor /> : <Demo />}
       </main>
     </div>
+  );
+}
+
+function DemoGuide() {
+  return (
+    <details className="demo-guide">
+      <summary>How the demo works</summary>
+      <p>
+        <strong>On this site</strong> your browser loads each contract and its
+        saved analysis together. Switching samples just changes what you see.
+        The site collects no documents from you and makes no calls to Claude,
+        so there’s no AI usage cost per visit.
+      </p>
+      <p>
+        <strong>Before publication</strong> we run the extractor once per
+        sample, review the fields, quotes and risk flags against the contract,
+        and save the result with the site.
+      </p>
+      <p>
+        <strong>In the live development editor</strong> React sends the contract
+        text to FastAPI. The server asks Claude to return parties, dates and
+        risk flags with supporting quotes as JSON. Pydantic checks that JSON
+        against the extraction schema. If validation fails, the server sends
+        Claude the errors for one corrective retry. A second failure stops
+        the extraction. A valid response can still misinterpret a clause.
+      </p>
+      <a href="https://github.com/t-bendet/contract-clause-extractor" target="_blank" rel="noopener noreferrer">
+        View source on GitHub (opens in a new tab)
+      </a>
+    </details>
   );
 }
 

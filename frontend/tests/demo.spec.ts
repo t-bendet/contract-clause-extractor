@@ -1,6 +1,13 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import ndaResponse from "../src/generated/sample_nda.json" with { type: "json" };
 import hostingResponse from "../src/generated/cloud_city_hosting_agreement.json" with { type: "json" };
+
+const mobileViewport = { width: 360, height: 740 };
+
+async function expectNoHorizontalOverflow(page: Page) {
+  const width = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(width).toBeLessThanOrEqual(mobileViewport.width);
+}
 
 test("the static demo shows the saved NDA analysis without live extraction", async ({ page }) => {
   const extractionRequests: string[] = [];
@@ -105,7 +112,7 @@ test("keyboard selection reveals the exact indemnity passage in Headmaster Servi
 });
 
 test("mobile readers can follow wrapped NDA quotes and change samples", async ({ page }) => {
-  await page.setViewportSize({ width: 360, height: 740 });
+  await page.setViewportSize(mobileViewport);
   await page.goto("/");
   const liability = page.getByRole("button", { name: /Liability/ });
   await liability.click();
@@ -127,7 +134,7 @@ test("mobile readers can follow wrapped NDA quotes and change samples", async ({
   await expect(passage).toContainText("automatically renew");
   await expect(passage).toBeInViewport();
   await expect(liability).toHaveAttribute("aria-pressed", "false");
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+  await expectNoHorizontalOverflow(page);
 
   const picker = page.getByRole("combobox");
   for (const label of ["Cloud City Hosting", "Sample NDA"]) {
@@ -159,7 +166,7 @@ for (const quote of ["This clause is absent.", "Confidential Information"]) {
 }
 
 test("mobile readers can inspect JSON and return to the selected flag", async ({ page }) => {
-  await page.setViewportSize({ width: 360, height: 740 });
+  await page.setViewportSize(mobileViewport);
   await page.goto("/");
   const liability = page.getByRole("button", { name: /Liability/ });
   await liability.click();
@@ -167,7 +174,7 @@ test("mobile readers can inspect JSON and return to the selected flag", async ({
   const json = page.getByRole("code");
   expect(JSON.parse(await json.innerText())).toEqual(ndaResponse);
   expect(await json.innerText()).toContain('\n  "');
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+  await expectNoHorizontalOverflow(page);
   await expect(page.locator("mark")).toContainText("liable for all damages");
   await page.getByRole("button", { name: "Back to flag" }).click();
   await expect(liability).toBeFocused();
@@ -206,4 +213,29 @@ test("unavailable clipboard leaves JSON selectable for manual copying", async ({
   await expect(page.getByRole("status")).toContainText("copy it manually");
   await page.getByRole("code").selectText();
   expect(JSON.parse(await page.evaluate(() => window.getSelection()?.toString() ?? ""))).toEqual(ndaResponse);
+});
+
+test("mobile keyboard users can read how the demo works and return to their sample", async ({ page }) => {
+  await page.setViewportSize(mobileViewport);
+  await page.goto("/");
+  const picker = page.getByRole("combobox");
+  await picker.selectOption({ label: "Cloud City Hosting" });
+  await picker.press("Shift+Tab");
+  const summary = page.getByText("How the demo works", { exact: true });
+  await expect(summary).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.getByText(/Pydantic/)).toBeVisible();
+  await page.keyboard.press("Tab");
+  const repo = page.getByRole("link", { name: /GitHub/ });
+  await expect(repo).toBeFocused();
+  await expect(repo).toBeInViewport();
+  await expect(repo).toHaveAttribute("href", "https://github.com/t-bendet/contract-clause-extractor");
+  await expectNoHorizontalOverflow(page);
+
+  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.press("Enter");
+  await expect(repo).toBeHidden();
+  await page.keyboard.press("Tab");
+  await expect(picker).toBeFocused();
+  await expect(page.getByRole("region", { name: "Cloud City Hosting" })).toBeVisible();
 });
