@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import catalog from "../../samples/index.json";
 import { Analysis } from "./Analysis";
+import { findPassage } from "./findPassage";
 import LiveExtractor from "./LiveExtractor";
 import type { ExtractResponse, RiskFlag } from "./types";
 
@@ -65,20 +66,6 @@ function Demo() {
       <Sample key={id} id={id} />
     </>
   );
-}
-
-function findPassage(source: string, quote: string) {
-  if (!quote.trim()) return null;
-  const pattern = quote.trim().split(/\s+/)
-    .map((word) => word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
-    .join("\\s+");
-  const search = new RegExp(pattern, "g");
-  const match = search.exec(source);
-  if (!match) return null;
-  // Include overlapping occurrences when checking for ambiguity.
-  search.lastIndex = match.index + 1;
-  if (search.test(source)) return null;
-  return { start: match.index, end: match.index + match[0].length };
 }
 
 function Sample({ id }: { id: SampleId }) {

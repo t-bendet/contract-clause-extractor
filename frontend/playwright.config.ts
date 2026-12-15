@@ -3,7 +3,7 @@ import { defineConfig } from "@playwright/test";
 
 const demoPort = 4183;
 const demo = {
-  testMatch: "demo.spec.ts",
+  testMatch: ["demo.spec.ts", "findPassage.spec.ts"],
   use: { baseURL: `http://127.0.0.1:${demoPort}` },
   webServer: {
     command: `python3 -m http.server ${demoPort} --bind 127.0.0.1 --directory dist`,
