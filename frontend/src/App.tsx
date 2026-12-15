@@ -4,6 +4,7 @@ import catalog from "../../samples/index.json";
 import { Analysis } from "./Analysis";
 import { findPassage } from "./findPassage";
 import LiveExtractor from "./LiveExtractor";
+import { demoSamples } from "./demoSamples";
 import type { ExtractResponse, RiskFlag } from "./types";
 
 export default function App() {
@@ -56,16 +57,6 @@ function DemoGuide() {
   );
 }
 
-const documents = import.meta.glob<string>("../../samples/*.txt", {
-  eager: true,
-  query: "?raw",
-  import: "default",
-});
-const analyses = import.meta.glob<ExtractResponse>("./generated/*.json", {
-  eager: true,
-  import: "default",
-});
-
 type SampleId = keyof typeof catalog;
 
 function isSampleId(value: string): value is SampleId {
@@ -106,8 +97,9 @@ function Sample({ id, showJson, setShowJson }: {
   setShowJson: (show: boolean) => void;
 }) {
   const sample = catalog[id];
-  const document = documents[`../../samples/${id}.txt`];
-  const response = analyses[`./generated/${id}.json`];
+  const { document, response } = demoSamples[id];
+  // JSON imports widen risk levels to string. generate_demo --check validates them.
+  const analysis = response as ExtractResponse;
 
   const [selected, setSelected] = useState<RiskFlag | null>(null);
   const passage = selected && findPassage(document, selected.quote);
@@ -161,7 +153,7 @@ function Sample({ id, showJson, setShowJson }: {
         </div>
       </section>
       <Analysis
-        response={response}
+        response={analysis}
         jsonView={{ visible: showJson, onToggle: () => setShowJson(!showJson) }}
         renderAction={(flag) => {
           const isSelected = selected === flag;
