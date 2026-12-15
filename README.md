@@ -48,7 +48,10 @@ pnpm --dir frontend build
 pnpm --dir frontend preview
 ```
 
-Serve `frontend/dist/` on any static host. The selector uses the names and
+## Maintain the samples
+
+Register each reviewed contract and response explicitly in
+`frontend/src/demoSamples.ts`. The selector uses the names and
 descriptions in `samples/index.json`. Each key names a contract in `samples/`
 and its saved response in `frontend/src/generated/`.
 
@@ -69,55 +72,7 @@ against the source before committing.
 .venv/bin/python -m scripts.generate_demo cloud_city_hosting_agreement
 ```
 
-## Publish the demo
-
-Run from the repository root with Python, Node and pnpm. No Anthropic key,
-`.env`, API server or container is needed. Only the five reviewed pairs in
-`frontend/src/demoSamples.ts` enter the bundle. Vite skips the public directory.
-Wrangler serves only `frontend/dist` on the custom domain, with no Worker
-entry point, bindings, preview URLs or workers.dev route.
-
-```bash
-python3 -m venv .venv
-.venv/bin/python -m pip install -r requirements.txt
-pnpm install --frozen-lockfile
-pnpm --dir frontend install --frozen-lockfile
-pnpm --dir frontend exec playwright install chromium --only-shell
-
-pnpm build:demo                 # offline validation, typecheck, Vite and _headers
-pnpm test:worker                # local Workers Static Assets on port 8788
-pnpm exec wrangler deploy --dry-run
-pnpm exec wrangler login        # once, with access to the t-bendet.com zone
-pnpm deploy:demo                # rebuild, test locally and publish
-TEST_PRODUCTION=1 pnpm test:worker  # compare HTTPS responses with this build
-```
-
-Use `pnpm build:demo` again after a standalone frontend build, which clears
-`dist`. The [header rules](frontend/_headers) block outbound connections,
-framing and inline scripts. [Cloudflare's no-transform setting](https://developers.cloudflare.com/web-analytics/get-started/)
-prevents automatic analytics script injection.
-
-### Rollback
-
-Run `pnpm exec wrangler deployments list` and identify the last known good
-version of `contract-clause-demo`. Run `pnpm exec wrangler rollback <version-id>`
-and confirm the target. Rebuild the matching Git revision in a clean checkout
-with `pnpm build:demo` and repeat the production test there. Check the domain
-separately if routing changed. [Version rollback](https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/)
-does not restore DNS settings.
-
-### Launch verification · 2026-12-15
-
-Version `e82abe01-5bc2-485c-80f0-9347207c601c` served the expected HTML, JS
-and CSS over HTTPS. All three matched the local build. CSP, DENY, nosniff
-and no-referrer passed. GET /health, GET and POST /extract and probes for
-project files returned 404. Chromium at 1280×800 and 360×740 exercised all
-five samples, keyboard controls, highlighting, JSON display and clipboard,
-the disclosure, architecture explanation and GitHub link. The repository
-returned 200. No requests followed the three initial assets. During DNS
-propagation the local resolver returned NXDOMAIN, so the production checks
-used the address reported by both Cloudflare and Google public DNS with
-the original hostname and TLS verification enabled.
+For publishing, production checks and rollback, see the [deployment guide](docs/deployment.md).
 
 ## Run the live editor locally
 
@@ -134,7 +89,8 @@ cp .env.example .env   # then paste your ANTHROPIC_API_KEY into .env
 pnpm start
 ```
 
-Open http://localhost:5173.
+Open http://localhost:5173. If the repository moves, recreate the virtual
+environment and reinstall dependencies. Its scripts contain absolute paths.
 
 ### Running the servers separately
 

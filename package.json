@@ -8,8 +8,9 @@
     "start:web": "pnpm --dir frontend dev",
     "gen:types": ".venv/bin/python scripts/export_openapi.py && pnpm --dir frontend exec openapi-typescript ../openapi.json -o src/generated/api.d.ts",
     "build:demo": ".venv/bin/python -m scripts.generate_demo --check && pnpm --dir frontend build && cp frontend/_headers frontend/dist/",
-    "test:worker": "pnpm --dir frontend exec playwright test -c playwright.worker.config.ts",
-    "deploy:demo": "pnpm build:demo && pnpm test:worker && wrangler deploy"
+    "test:worker": "pnpm build:demo && pnpm test:worker:built",
+    "deploy:demo": "sh scripts/deploy_demo.sh",
+    "test:worker:built": "pnpm --dir frontend exec playwright test -c playwright.worker.config.ts"
   },
   "devDependencies": {
     "concurrently": "^9.1.0",
