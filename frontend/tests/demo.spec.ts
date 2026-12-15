@@ -112,7 +112,7 @@ test("mobile readers can follow wrapped NDA quotes and change samples", async ({
   expect(await passage.textContent()).toBe(
     "each party shall be\nliable for all damages arising hereunder, whether direct, indirect,\nincidental, or consequential",
   );
-  await expect(liability).toHaveText(/Selected/);
+  await expect(page.getByRole("listitem").filter({ has: liability })).toContainText("✓ Selected");
   const back = page.getByRole("button", { name: "Back to flag" });
   await expect(back).toBeInViewport();
   await back.click();

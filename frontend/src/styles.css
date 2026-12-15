@@ -442,3 +442,9 @@ textarea:focus {
     display: none;
   }
 }
+
+.selected-flag {
+  display: inline-block;
+  margin: 8px 0 0 8px;
+  font-size: 13px;
+}

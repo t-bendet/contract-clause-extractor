@@ -136,22 +136,26 @@ function Sample({ id }: { id: SampleId }) {
       </section>
       <Analysis
         response={response}
-        renderAction={(flag) => (
-          <>
-            <button
-              className="button secondary passage-button"
-              ref={selected === flag ? selectedButton : null}
-              aria-label={`Show in contract: ${flag.clause_type}`}
-              aria-pressed={selected === flag}
-              onClick={() => showPassage(flag)}
-            >
-              {selected === flag ? "✓ Selected" : "Show in contract"}
-            </button>
-            {selected === flag && !passage && (
-              <p role="status">Could not locate a unique passage for this quote.</p>
-            )}
-          </>
-        )}
+        renderAction={(flag) => {
+          const isSelected = selected === flag;
+          return (
+            <>
+              <button
+                className="button secondary passage-button"
+                ref={isSelected ? selectedButton : null}
+                aria-label={`Show in contract: ${flag.clause_type}`}
+                aria-pressed={isSelected}
+                onClick={() => showPassage(flag)}
+              >
+                Show in contract
+              </button>
+              {isSelected && <strong className="selected-flag">✓ Selected</strong>}
+              {isSelected && !passage && (
+                <p role="status">Could not locate a unique passage for this quote.</p>
+              )}
+            </>
+          );
+        }}
       >
         <p role="alert">No saved analysis for {sample.name}.</p>
       </Analysis>
