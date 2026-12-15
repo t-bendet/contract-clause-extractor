@@ -1,4 +1,6 @@
 import { expect, test } from "@playwright/test";
+import ndaResponse from "../src/generated/sample_nda.json" with { type: "json" };
+import hostingResponse from "../src/generated/cloud_city_hosting_agreement.json" with { type: "json" };
 
 test("the static demo shows the saved NDA analysis without live extraction", async ({ page }) => {
   const extractionRequests: string[] = [];
@@ -155,3 +157,53 @@ for (const quote of ["This clause is absent.", "Confidential Information"]) {
     await expect(page.locator("mark")).toHaveCount(0);
   });
 }
+
+test("mobile readers can inspect JSON and return to the selected flag", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto("/");
+  const liability = page.getByRole("button", { name: /Liability/ });
+  await liability.click();
+  await page.getByRole("button", { name: "View JSON" }).press("Enter");
+  const json = page.getByRole("code");
+  expect(JSON.parse(await json.innerText())).toEqual(ndaResponse);
+  expect(await json.innerText()).toContain('\n  "');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+  await expect(page.locator("mark")).toContainText("liable for all damages");
+  await page.getByRole("button", { name: "Back to flag" }).click();
+  await expect(liability).toBeFocused();
+  await expect(liability).toHaveAttribute("aria-pressed", "true");
+});
+
+test("copying JSON follows the selected sample offline, including null metadata", async ({ page }) => {
+  await page.context().grantPermissions(["clipboard-write", "clipboard-read"]);
+  await page.goto("/");
+  const requests: string[] = [];
+  page.on("request", (request) => requests.push(request.url()));
+  await page.context().setOffline(true);
+  await page.getByRole("button", { name: "View JSON" }).click();
+
+  for (const response of [ndaResponse, hostingResponse]) {
+    if (response === hostingResponse) {
+      await page.getByRole("combobox").selectOption({ label: "Cloud City Hosting" });
+    }
+    await expect(page.getByRole("status")).toBeEmpty();
+    await page.getByRole("button", { name: "Copy JSON" }).press("Enter");
+    await expect(page.getByRole("status")).toContainText("Copied");
+    const copied = await page.evaluate(() => navigator.clipboard.readText());
+    expect(JSON.parse(copied)).toEqual(response);
+    expect(copied).toBe(await page.getByRole("code").innerText());
+  }
+  await page.getByRole("button", { name: "View analysis" }).click();
+  await expect(page.getByText(/^Imperial law/)).toBeVisible();
+  expect(requests).toEqual([]);
+});
+
+test("unavailable clipboard leaves JSON selectable for manual copying", async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(navigator, "clipboard", { value: undefined }));
+  await page.goto("/");
+  await page.getByRole("button", { name: "View JSON" }).click();
+  await page.getByRole("button", { name: "Copy JSON" }).click();
+  await expect(page.getByRole("status")).toContainText("copy it manually");
+  await page.getByRole("code").selectText();
+  expect(JSON.parse(await page.evaluate(() => window.getSelection()?.toString() ?? ""))).toEqual(ndaResponse);
+});
