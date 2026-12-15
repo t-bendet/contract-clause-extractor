@@ -1,3 +1,5 @@
+import { checkDemoGuide } from "./demoGuide";
+import { expectJsonCopy } from "./copyJson";
 import { expect, test, type Page } from "@playwright/test";
 import ndaResponse from "../src/generated/sample_nda.json" with { type: "json" };
 import hostingResponse from "../src/generated/cloud_city_hosting_agreement.json" with { type: "json" };
@@ -194,11 +196,7 @@ test("copying JSON follows the selected sample offline, including null metadata"
       await page.getByRole("combobox").selectOption({ label: "Cloud City Hosting" });
     }
     await expect(page.getByRole("status")).toBeEmpty();
-    await page.getByRole("button", { name: "Copy JSON" }).press("Enter");
-    await expect(page.getByRole("status")).toContainText("Copied");
-    const copied = await page.evaluate(() => navigator.clipboard.readText());
-    expect(JSON.parse(copied)).toEqual(response);
-    expect(copied).toBe(await page.getByRole("code").innerText());
+    await expectJsonCopy(page, response);
   }
   await page.getByRole("button", { name: "View analysis" }).click();
   await expect(page.getByText(/^Imperial law/)).toBeVisible();
@@ -220,22 +218,6 @@ test("mobile keyboard users can read how the demo works and return to their samp
   await page.goto("/");
   const picker = page.getByRole("combobox");
   await picker.selectOption({ label: "Cloud City Hosting" });
-  await picker.press("Shift+Tab");
-  const summary = page.getByText("How the demo works", { exact: true });
-  await expect(summary).toBeFocused();
-  await page.keyboard.press("Enter");
-  await expect(page.getByText(/Pydantic/)).toBeVisible();
-  await page.keyboard.press("Tab");
-  const repo = page.getByRole("link", { name: /GitHub/ });
-  await expect(repo).toBeFocused();
-  await expect(repo).toBeInViewport();
-  await expect(repo).toHaveAttribute("href", "https://github.com/t-bendet/contract-clause-extractor");
-  await expectNoHorizontalOverflow(page);
-
-  await page.keyboard.press("Shift+Tab");
-  await page.keyboard.press("Enter");
-  await expect(repo).toBeHidden();
-  await page.keyboard.press("Tab");
-  await expect(picker).toBeFocused();
+  await checkDemoGuide(page);
   await expect(page.getByRole("region", { name: "Cloud City Hosting" })).toBeVisible();
 });

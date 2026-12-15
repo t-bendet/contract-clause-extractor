@@ -1,0 +1,12 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "contract-clause-demo",
+  "compatibility_date": "2026-11-13",
+  "routes": [{ "pattern": "clause-extractor.t-bendet.com", "custom_domain": true }],
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./frontend/dist",
+    "not_found_handling": "none"
+  }
+}

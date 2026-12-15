@@ -38,6 +38,7 @@ extraction (no chunking for contracts beyond the context window).
 
 ## Try the static demo
 
+[Open the public demo](https://clause-extractor.t-bendet.com/).
 Choose from five fictional contracts to read each document alongside its saved
 Claude analysis. Building and browsing the demo require no API key or backend.
 
@@ -47,7 +48,10 @@ pnpm --dir frontend build
 pnpm --dir frontend preview
 ```
 
-Serve `frontend/dist/` on any static host. The selector uses the names and
+## Maintain the samples
+
+Register each reviewed contract and response explicitly in
+`frontend/src/demoSamples.ts`. The selector uses the names and
 descriptions in `samples/index.json`. Each key names a contract in `samples/`
 and its saved response in `frontend/src/generated/`.
 
@@ -60,13 +64,15 @@ the SHA-256 digest recorded at extraction time.
 ```
 
 To refresh one contract, disable `STUB_MODE`, configure the API key and pass
-the filename without `.txt`. This command calls Claude and replaces the saved
+the filename without `.txt`. This is the paid step. It calls Claude and replaces the saved
 analysis for that sample. Review the parties, metadata, quotes and rationales
 against the source before committing.
 
 ```bash
 .venv/bin/python -m scripts.generate_demo cloud_city_hosting_agreement
 ```
+
+For publishing, production checks and rollback, see the [deployment guide](docs/deployment.md).
 
 ## Run the live editor locally
 
@@ -83,7 +89,8 @@ cp .env.example .env   # then paste your ANTHROPIC_API_KEY into .env
 pnpm start
 ```
 
-Open http://localhost:5173.
+Open http://localhost:5173. If the repository moves, recreate the virtual
+environment and reinstall dependencies. Its scripts contain absolute paths.
 
 ### Running the servers separately
 
