@@ -131,8 +131,7 @@ function Sample({ id, showJson, setShowJson }: {
       </section>
       <Analysis
         response={response}
-        showJson={showJson}
-        onToggleView={() => setShowJson(!showJson)}
+        jsonView={{ visible: showJson, onToggle: () => setShowJson(!showJson) }}
         renderAction={(flag) => {
           const isSelected = selected === flag;
           return (

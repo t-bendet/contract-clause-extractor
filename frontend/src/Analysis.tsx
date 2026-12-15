@@ -4,17 +4,15 @@ import type { ExtractResponse, RiskFlag } from "./types";
 export function Analysis({
   response,
   children,
-  showJson,
-  onToggleView,
+  jsonView,
   renderAction,
 }: {
   response: ExtractResponse | null;
   children?: ReactNode;
-  showJson?: boolean;
-  onToggleView?: () => void;
+  jsonView?: { visible: boolean; onToggle: () => void };
   renderAction?: (flag: RiskFlag) => ReactNode;
 }) {
-  const json = showJson && response ? JSON.stringify(response, null, 2) : null;
+  const json = jsonView?.visible && response ? JSON.stringify(response, null, 2) : null;
   return (
     <section className="panel results-panel" aria-labelledby="analysis-title">
       <div className="panel-header">
@@ -26,10 +24,10 @@ export function Analysis({
           </span>
         )}
       </div>
-      {response && onToggleView && (
+      {response && jsonView && (
         <div className="view-actions">
-          <button className="button secondary" onClick={onToggleView}>
-            {showJson ? "View analysis" : "View JSON"}
+          <button className="button secondary" onClick={jsonView.onToggle}>
+            {jsonView.visible ? "View analysis" : "View JSON"}
           </button>
           {json && <CopyJson json={json} />}
         </div>
