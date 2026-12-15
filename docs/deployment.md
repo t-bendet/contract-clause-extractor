@@ -1,10 +1,37 @@
 # Deploy the [public demo](https://clause-extractor.t-bendet.com/)
 
-Run from the repository root with Python, Node.js 22.12.0 or later and pnpm. No Anthropic key,
-`.env`, API server or container is needed. Only the five reviewed pairs in
-`frontend/src/demoSamples.ts` enter the bundle. Vite skips the public directory.
+The bundle includes only the five reviewed contract and analysis pairs in
+`frontend/src/demoSamples.ts`. Vite skips the public directory.
 Wrangler serves only `frontend/dist` on the custom domain, with no Worker
 entry point, bindings, preview URLs or workers.dev route.
+
+## Automatic releases
+
+The [CI workflow](../.github/workflows/ci.yml) runs **Verify** on pull requests
+to `main` and pushes to `main`. It runs Python tests, regenerates the OpenAPI
+schema and TypeScript declarations to detect drift, exercises the demo and
+stubbed editor in Chromium, tests the local Worker and runs a Wrangler dry run.
+New commits cancel outdated PR runs. Verification needs no credentials.
+
+When **Verify** passes on `main`, **Deploy** runs `pnpm deploy:demo`. Releases
+run one at a time. The script checks that the commit is still the tip of
+`main` before publishing. The Actions summary pairs the deployed Git commit
+with its Worker version, even if the subsequent production checks fail.
+
+### GitHub repository setup
+
+1. Create a `production` environment restricted to the `main` branch.
+2. In that environment, set `CLOUDFLARE_ACCOUNT_ID` as a variable and
+   `CLOUDFLARE_API_TOKEN` as a secret. Scope the token to the target account
+   and the `t-bendet.com` zone for Worker and custom domain deployment.
+3. Require the **Verify** status check for pull requests into `main`.
+
+## Manual deployment
+
+Use a clean checkout and run from the repository root. Match CI's Python
+([.python-version](../.python-version)), Node.js ([.nvmrc](../.nvmrc)) and
+pnpm (`packageManager` in [package.json](../package.json)) versions.
+No Anthropic key, `.env`, API server or container is needed.
 
 ```bash
 python3 -m venv .venv
@@ -21,14 +48,15 @@ pnpm deploy:demo                # local checks, publish and production checks
 
 ## Verify a release
 
-Use a clean checkout of the intended revision. `pnpm build:demo` checks the
+`pnpm build:demo` checks the
 [saved samples](../README.md#maintain-the-samples) offline, typechecks, builds
 the site and copies [the header rules](../frontend/_headers). The standalone
 frontend build clears that file.
 
 `pnpm deploy:demo` tests locally, publishes with [Wrangler](../wrangler.jsonc)
-and checks the same files over HTTPS. Record the Git commit and Worker
-version together. If the production checks fail, the release is already live.
+and checks the same files over HTTPS. For a manual deploy, record the Git
+commit and Worker version together. **If production checks fail, the release
+is already live.** Rollback is manual.
 Run `TEST_PRODUCTION=1 pnpm test:worker` from the deployed revision to rebuild
 and retry without publishing. Check DNS and compare the deployed revision
 before investigating an asset mismatch.

@@ -2,6 +2,7 @@
   "name": "clause-extractor",
   "private": true,
   "version": "0.1.0",
+  "packageManager": "pnpm@12.8.1",
   "scripts": {
     "start": "concurrently -n api,web -c blue,magenta --kill-others \"pnpm start:api\" \"pnpm start:web\"",
     "start:api": ".venv/bin/uvicorn app.main:app --reload --port 8000",
