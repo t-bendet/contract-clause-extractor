@@ -58,13 +58,15 @@ does not restore DNS settings.
 
 ## Launch verification · 2026-12-15
 
-Version `e82abe01-5bc2-485c-80f0-9347207c601c` served the expected HTML, JS
-and CSS over HTTPS. All three matched the local build. CSP, DENY, nosniff
+Commit `5adbf95` deployed as Worker version `b9c64b01-bd66-4ad8-83b6-e07e6b294307`.
+HTTP returned 308 with the path and query intact. The HTML, JS, CSS and SVG
+matched the build over HTTPS and passed their cache checks. CSP, DENY, nosniff
 and no-referrer passed. GET /health, GET and POST /extract and probes for
 project files returned 404. Chromium at 1280×800 and 360×740 exercised all
 five samples, keyboard controls, highlighting, JSON display and clipboard,
 the disclosure, architecture explanation and GitHub link. The repository
-returned 200. No requests followed the three initial assets. During DNS
-propagation the local resolver returned NXDOMAIN, so the production checks
+returned 200. No extraction or model requests occurred. The local resolver
+returned NXDOMAIN during automatic verification, so the five checks passed on retry
+using public DNS. The retry
 used the address reported by both Cloudflare and Google public DNS with
 the original hostname and TLS verification enabled.
