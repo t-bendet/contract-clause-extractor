@@ -24,17 +24,9 @@ export function Analysis({
           </span>
         )}
       </div>
-      {!response ? children : jsonView?.visible ? (
-        <JsonInspector response={response} onBack={jsonView.onToggle} />
-      ) : (
-        <>
-          {jsonView && (
-            <div className="view-actions">
-              <button className="button secondary" onClick={jsonView.onToggle}>View JSON</button>
-            </div>
-          )}
-          <Results response={response} renderAction={renderAction} />
-        </>
+      {response && jsonView && <JsonInspector response={response} {...jsonView} />}
+      {!response ? children : !jsonView?.visible && (
+        <Results response={response} renderAction={renderAction} />
       )}
     </section>
   );

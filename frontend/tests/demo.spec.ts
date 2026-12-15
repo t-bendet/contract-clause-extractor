@@ -257,3 +257,13 @@ test("arrow keys navigate and fold JSON branches", async ({ page }) => {
   await page.keyboard.press("ArrowLeft");
   await expect(parties).toBeFocused();
 });
+
+test("the view toggle keeps keyboard focus in both directions", async ({ page }) => {
+  await page.goto("/");
+  const toggle = page.getByRole("button", { name: /^View (JSON|analysis)$/ });
+  for (const label of ["View analysis", "View JSON"]) {
+    await toggle.press("Enter");
+    await expect(toggle).toHaveText(label);
+    await expect(toggle).toBeFocused();
+  }
+});

@@ -7,7 +7,7 @@ function navigate(event: KeyboardEvent<HTMLElement>) {
   event.preventDefault();
   const expanded = button.getAttribute("aria-expanded") === "true";
   const branch = button.closest(".json-branch");
-  const buttons = Array.from(event.currentTarget.querySelectorAll("button"));
+  const buttons = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>(".json-toggle"));
   const index = buttons.indexOf(button);
   switch (event.key) {
     case "ArrowDown":
@@ -18,18 +18,31 @@ function navigate(event: KeyboardEvent<HTMLElement>) {
       break;
     case "ArrowRight":
       if (!expanded) button.click();
-      else branch?.querySelector<HTMLButtonElement>(":scope .json-branch button")?.focus();
+      else branch?.querySelector<HTMLButtonElement>(":scope .json-branch .json-toggle")?.focus();
       break;
     case "ArrowLeft":
       if (expanded) button.click();
-      else branch?.parentElement?.closest(".json-branch")?.querySelector("button")?.focus();
+      else {
+        const parent = branch?.parentElement?.closest(".json-branch");
+        parent?.querySelector<HTMLButtonElement>(".json-toggle")?.focus();
+      }
       break;
   }
 }
 
-export function JsonInspector({ response, onBack }: { response: ExtractResponse; onBack: () => void }) {
+export function JsonInspector({ response, visible, onToggle }: {
+  response: ExtractResponse;
+  visible: boolean;
+  onToggle: () => void;
+}) {
   const [message, setMessage] = useState("");
   const [folds, setFolds] = useState<Record<string, boolean>>({});
+
+  function toggleView() {
+    setMessage("");
+    setFolds({});
+    onToggle();
+  }
 
   async function copy() {
     try {
@@ -93,13 +106,21 @@ export function JsonInspector({ response, onBack }: { response: ExtractResponse;
   return (
     <>
       <div className="view-actions">
-        <button className="button secondary" onClick={onBack}>View analysis</button>
-        <button className="button secondary" onClick={copy}>Copy JSON</button>
-        <button className="button secondary" onClick={() => setFolds({})}>Expand all</button>
-        <button className="button secondary" onClick={() => setFolds({ "*": false })}>Collapse all</button>
-        <span role="status">{message}</span>
+        <button className="button secondary" onClick={toggleView}>
+          {visible ? "View analysis" : "View JSON"}
+        </button>
+        {visible && (
+          <>
+            <button className="button secondary" onClick={copy}>Copy JSON</button>
+            <button className="button secondary" onClick={() => setFolds({})}>Expand all</button>
+            <button className="button secondary" onClick={() => setFolds({ "*": false })}>Collapse all</button>
+            <span role="status">{message}</span>
+          </>
+        )}
       </div>
-      <pre className="json-response"><code onKeyDown={navigate}>{renderValue(response, "Response", "")}</code></pre>
+      {visible && (
+        <pre className="json-response"><code onKeyDown={navigate}>{renderValue(response, "Response", "")}</code></pre>
+      )}
     </>
   );
 }
