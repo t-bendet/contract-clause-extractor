@@ -1,4 +1,5 @@
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
+import { JsonInspector } from "./JsonInspector";
 import type { ExtractResponse, RiskFlag } from "./types";
 
 export function Analysis({
@@ -12,7 +13,6 @@ export function Analysis({
   jsonView?: { visible: boolean; onToggle: () => void };
   renderAction?: (flag: RiskFlag) => ReactNode;
 }) {
-  const json = jsonView?.visible && response ? JSON.stringify(response, null, 2) : null;
   return (
     <section className="panel results-panel" aria-labelledby="analysis-title">
       <div className="panel-header">
@@ -24,41 +24,11 @@ export function Analysis({
           </span>
         )}
       </div>
-      {response && jsonView && (
-        <div className="view-actions">
-          <button className="button secondary" onClick={jsonView.onToggle}>
-            {jsonView.visible ? "View analysis" : "View JSON"}
-          </button>
-          {json && <CopyJson json={json} />}
-        </div>
-      )}
-      {!response ? children : json ? (
-        <pre className="json-response"><code>{json}</code></pre>
-      ) : (
+      {response && jsonView && <JsonInspector response={response} {...jsonView} />}
+      {!response ? children : !jsonView?.visible && (
         <Results response={response} renderAction={renderAction} />
       )}
     </section>
-  );
-}
-
-function CopyJson({ json }: { json: string }) {
-  const [message, setMessage] = useState("");
-
-  async function copy() {
-    setMessage("");
-    try {
-      await navigator.clipboard.writeText(json);
-      setMessage("Copied JSON.");
-    } catch {
-      setMessage("Clipboard unavailable. Select the JSON below and copy it manually.");
-    }
-  }
-
-  return (
-    <>
-      <button className="button secondary" onClick={copy}>Copy JSON</button>
-      <span role="status">{message}</span>
-    </>
   );
 }
 
