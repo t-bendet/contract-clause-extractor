@@ -207,3 +207,28 @@ test("unavailable clipboard leaves JSON selectable for manual copying", async ({
   await page.getByRole("code").selectText();
   expect(JSON.parse(await page.evaluate(() => window.getSelection()?.toString() ?? ""))).toEqual(ndaResponse);
 });
+
+test("mobile keyboard users can read how the demo works and return to their sample", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto("/");
+  const picker = page.getByRole("combobox");
+  await picker.selectOption({ label: "Cloud City Hosting" });
+  await picker.press("Shift+Tab");
+  const summary = page.getByText("How the demo works", { exact: true });
+  await expect(summary).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.getByText(/Pydantic/)).toBeVisible();
+  await page.keyboard.press("Tab");
+  const repo = page.getByRole("link", { name: /GitHub/ });
+  await expect(repo).toBeFocused();
+  await expect(repo).toBeInViewport();
+  await expect(repo).toHaveAttribute("href", "https://github.com/t-bendet/contract-clause-extractor");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+
+  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.press("Enter");
+  await expect(repo).toBeHidden();
+  await page.keyboard.press("Tab");
+  await expect(picker).toBeFocused();
+  await expect(page.getByRole("region", { name: "Cloud City Hosting" })).toBeVisible();
+});
