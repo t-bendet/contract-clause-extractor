@@ -14,7 +14,7 @@ export default function App() {
         <p className="subtitle">
           {import.meta.env.DEV
             ? "Paste a contract or upload a text file to extract metadata and risk flags."
-            : "Claude generated these analyses of fictional contracts in advance using AI. Check each finding against the original text before relying on it. This demo does not provide legal advice."}
+            : "Claude generated these analyses of fictional contracts in advance. AI can misread a clause. Check each finding against the original text before relying on it. This demo does not provide legal advice."}
         </p>
         {!import.meta.env.DEV && <DemoGuide />}
       </header>
