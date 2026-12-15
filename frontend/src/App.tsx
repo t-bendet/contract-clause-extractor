@@ -1,8 +1,10 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import catalog from "../../samples/index.json";
 import { Analysis } from "./Analysis";
+import { findPassage } from "./findPassage";
 import LiveExtractor from "./LiveExtractor";
-import type { ExtractResponse } from "./types";
+import type { ExtractResponse, RiskFlag } from "./types";
 
 export default function App() {
   return (
@@ -42,9 +44,6 @@ function isSampleId(value: string): value is SampleId {
 function Demo() {
   const [id, setId] = useState<SampleId>("sample_nda");
   const sample = catalog[id];
-  const document = documents[`../../samples/${id}.txt`];
-  const response = analyses[`./generated/${id}.json`];
-
   return (
     <>
       <div className="sample-picker">
@@ -64,17 +63,87 @@ function Demo() {
         </select>
         <span id="description" aria-live="polite">{sample.description}</span>
       </div>
+      <Sample key={id} id={id} />
+    </>
+  );
+}
+
+function Sample({ id }: { id: SampleId }) {
+  const sample = catalog[id];
+  const document = documents[`../../samples/${id}.txt`];
+  const response = analyses[`./generated/${id}.json`];
+
+  const [selected, setSelected] = useState<RiskFlag | null>(null);
+  const passage = selected && findPassage(document, selected.quote);
+  const mark = useRef<HTMLElement>(null);
+  const back = useRef<HTMLButtonElement>(null);
+  const selectedButton = useRef<HTMLButtonElement>(null);
+
+  function showPassage(flag: RiskFlag) {
+    flushSync(() => setSelected(flag));
+    back.current?.focus({ preventScroll: true });
+    mark.current?.scrollIntoView({ block: "center" });
+  }
+
+  return (
+    <>
       <section className="panel document-panel" aria-labelledby="sample-title">
         <div className="panel-header">
           <h2 id="sample-title">{sample.name}</h2>
+          {passage && (
+            <button
+              ref={back}
+              className="button secondary back-to-flag"
+              onClick={() => selectedButton.current?.focus()}
+            >
+              Back to flag
+            </button>
+          )}
         </div>
-        <div key={id} className="contract-text" tabIndex={0}>
-          {document.trim().split(/\r?\n\r?\n/).map((paragraph) => (
-            <p key={paragraph}>{paragraph}</p>
-          ))}
+        <div className="contract-text" tabIndex={0}>
+          {Array.from(document.matchAll(/[^\r\n]+(?:\r?\n[^\r\n]+)*/g), (match) => {
+            const paragraph = match[0];
+            const offset = match.index;
+            if (!passage || passage.end <= offset || passage.start >= offset + paragraph.length) {
+              return <p key={offset}>{paragraph}</p>;
+            }
+            const start = Math.max(0, passage.start - offset);
+            const end = passage.end - offset;
+            return (
+              <p key={offset}>
+                {paragraph.slice(0, start)}
+                <mark ref={offset <= passage.start ? mark : null}>
+                  {paragraph.slice(start, end)}
+                </mark>
+                {paragraph.slice(end)}
+              </p>
+            );
+          })}
         </div>
       </section>
-      <Analysis response={response}>
+      <Analysis
+        response={response}
+        renderAction={(flag) => {
+          const isSelected = selected === flag;
+          return (
+            <>
+              <button
+                className="button secondary passage-button"
+                ref={isSelected ? selectedButton : null}
+                aria-label={`Show in contract: ${flag.clause_type}`}
+                aria-pressed={isSelected}
+                onClick={() => showPassage(flag)}
+              >
+                Show in contract
+              </button>
+              {isSelected && <strong className="selected-flag">✓ Selected</strong>}
+              {isSelected && !passage && (
+                <p role="status">Could not locate a unique passage for this quote.</p>
+              )}
+            </>
+          );
+        }}
+      >
         <p role="alert">No saved analysis for {sample.name}.</p>
       </Analysis>
     </>

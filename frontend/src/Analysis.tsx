@@ -4,9 +4,11 @@ import type { ExtractResponse, RiskFlag } from "./types";
 export function Analysis({
   response,
   children,
+  renderAction,
 }: {
   response: ExtractResponse | null;
   children?: ReactNode;
+  renderAction?: (flag: RiskFlag) => ReactNode;
 }) {
   return (
     <section className="panel results-panel" aria-labelledby="analysis-title">
@@ -19,12 +21,15 @@ export function Analysis({
           </span>
         )}
       </div>
-      {response ? <Results response={response} /> : children}
+      {response ? <Results response={response} renderAction={renderAction} /> : children}
     </section>
   );
 }
 
-function Results({ response }: { response: ExtractResponse }) {
+function Results({ response, renderAction }: {
+  response: ExtractResponse;
+  renderAction?: (flag: RiskFlag) => ReactNode;
+}) {
   const { result } = response;
   // Optional in the schema (has a server-side default), so normalize once here.
   const riskFlags = result.risk_flags ?? [];
@@ -70,7 +75,9 @@ function Results({ response }: { response: ExtractResponse }) {
       ) : (
         <ul className="risk-list">
           {riskFlags.map((flag) => (
-            <RiskCard key={`${flag.clause_type}-${flag.quote}`} flag={flag} />
+            <RiskCard key={`${flag.clause_type}-${flag.quote}`} flag={flag}>
+              {renderAction?.(flag)}
+            </RiskCard>
           ))}
         </ul>
       )}
@@ -78,7 +85,7 @@ function Results({ response }: { response: ExtractResponse }) {
   );
 }
 
-function RiskCard({ flag }: { flag: RiskFlag }) {
+function RiskCard({ flag, children }: { flag: RiskFlag; children?: ReactNode }) {
   return (
     <li className={`risk-card risk-${flag.risk_level}`}>
       <div className="risk-card-header">
@@ -89,6 +96,7 @@ function RiskCard({ flag }: { flag: RiskFlag }) {
       </div>
       <blockquote>“{flag.quote}”</blockquote>
       <p className="risk-rationale">{flag.rationale}</p>
+      {children}
     </li>
   );
 }
