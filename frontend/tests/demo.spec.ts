@@ -1,3 +1,4 @@
+import { expectJsonCopy } from "./copyJson";
 import { expect, test, type Page } from "@playwright/test";
 import ndaResponse from "../src/generated/sample_nda.json" with { type: "json" };
 import hostingResponse from "../src/generated/cloud_city_hosting_agreement.json" with { type: "json" };
@@ -194,11 +195,7 @@ test("copying JSON follows the selected sample offline, including null metadata"
       await page.getByRole("combobox").selectOption({ label: "Cloud City Hosting" });
     }
     await expect(page.getByRole("status")).toBeEmpty();
-    await page.getByRole("button", { name: "Copy JSON" }).press("Enter");
-    await expect(page.getByRole("status")).toContainText("Copied");
-    const copied = await page.evaluate(() => navigator.clipboard.readText());
-    expect(JSON.parse(copied)).toEqual(response);
-    expect(copied).toBe(await page.getByRole("code").innerText());
+    await expectJsonCopy(page, response);
   }
   await page.getByRole("button", { name: "View analysis" }).click();
   await expect(page.getByText(/^Imperial law/)).toBeVisible();

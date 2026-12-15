@@ -1,3 +1,5 @@
+import catalog from "../../samples/index.json" with { type: "json" };
+import { expectJsonCopy } from "./copyJson";
 import { readFileSync, readdirSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 
@@ -13,7 +15,7 @@ test("only the reviewed static build is published", async ({ request }) => {
     expect(local).not.toMatch(/sk-ant-|ANTHROPIC_API_KEY|api\.anthropic\.com|\/extract|\/Users\/|sourceMappingURL/);
     const response = await request.get(file === "index.html" ? "/" : `/${file}`);
     expect(response.status()).toBe(200);
-    expect(await response.text() === local, file).toBe(true);
+    expect((await response.text()) === local, file).toBe(true);
   }
 });
 
@@ -54,17 +56,17 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 360, height: 740 
 
     const picker = page.getByRole("combobox");
     await expect(picker.getByRole("option")).toHaveCount(5);
-    for (const label of await picker.getByRole("option").allTextContents()) {
-      await picker.selectOption({ label });
+    await page.keyboard.press("Tab");
+    await expect(picker).toBeFocused();
+    for (const [id, { name: label }] of Object.entries(catalog)) {
+      const saved = JSON.parse(readFileSync(`src/generated/${id}.json`, "utf8"));
+      await picker.pressSequentially(label.slice(0, 2));
+      await expect(picker).toHaveValue(id);
       const contract = page.getByRole("region", { name: label });
       await page.getByRole("button", { name: /Show in contract/ }).first().press("Enter");
       await expect(contract.locator("mark").first()).toBeInViewport();
       await page.getByRole("button", { name: "View JSON" }).press("Enter");
-      const json = await page.getByRole("code").innerText();
-      expect(JSON.parse(json).result.risk_flags[0].quote).toBeTruthy();
-      await page.getByRole("button", { name: "Copy JSON" }).press("Enter");
-      await expect(page.getByRole("status")).toContainText("Copied");
-      expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(json);
+      await expectJsonCopy(page, saved);
       await page.getByRole("button", { name: "View analysis" }).press("Enter");
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(viewport.width);
     }

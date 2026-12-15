@@ -114,7 +114,10 @@ and no-referrer passed. GET /health, GET and POST /extract and probes for
 project files returned 404. Chromium at 1280×800 and 360×740 exercised all
 five samples, keyboard controls, highlighting, JSON display and clipboard,
 the disclosure, architecture explanation and GitHub link. The repository
-returned 200. No requests followed the three initial assets.
+returned 200. No requests followed the three initial assets. During DNS
+propagation the local resolver returned NXDOMAIN, so the production checks
+used the address reported by both Cloudflare and Google public DNS with
+the original hostname and TLS verification enabled.
 
 ## Run the live editor locally
 
