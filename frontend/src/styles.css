@@ -416,3 +416,29 @@ textarea:focus {
   margin: 0;
   font-size: 13px;
 }
+
+.passage-button {
+  margin-top: 12px;
+  color: var(--accent-hover);
+}
+
+.passage-button:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.contract-text mark {
+  color: var(--text);
+  background: #ffe582;
+  text-decoration: underline;
+}
+
+.back-to-flag {
+  flex-shrink: 0;
+}
+
+@media (min-width: 901px) {
+  .back-to-flag {
+    display: none;
+  }
+}

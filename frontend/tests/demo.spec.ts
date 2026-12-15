@@ -87,3 +87,71 @@ test("switching contracts replaces the document and its entire analysis offline"
   }
   expect(requests.filter((url) => url.includes("/extract"))).toEqual([]);
 });
+
+test("keyboard selection reveals the exact indemnity passage in Headmaster Services", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("combobox").selectOption({ label: "Headmaster Services" });
+  const contract = page.getByRole("region", { name: "Headmaster Services" });
+  const original = await contract.locator("p").allTextContents();
+  const button = page.getByRole("button", { name: /Non-mutual Indemnification/ });
+  await expect(button).toBeVisible();
+  await button.press("Enter");
+  await expect(button).toHaveAttribute("aria-pressed", "true");
+  await expect(contract.locator("mark")).toHaveText("Client provides no reciprocal indemnity.");
+  await expect(contract.locator("mark")).toBeInViewport();
+  expect(await contract.locator("p").allTextContents()).toEqual(original);
+});
+
+test("mobile readers can follow wrapped NDA quotes and change samples", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto("/");
+  const liability = page.getByRole("button", { name: /Liability/ });
+  await liability.click();
+  const passage = page.locator("mark");
+  await expect(passage).toBeInViewport();
+  expect(await passage.textContent()).toBe(
+    "each party shall be\nliable for all damages arising hereunder, whether direct, indirect,\nincidental, or consequential",
+  );
+  await expect(liability).toHaveText(/Selected/);
+  const back = page.getByRole("button", { name: "Back to flag" });
+  await expect(back).toBeInViewport();
+  await back.click();
+  await expect(liability).toBeFocused();
+  await expect(liability).toBeInViewport();
+  await liability.press("Enter");
+  await expect(passage).toBeInViewport();
+  await page.getByRole("button", { name: /Auto-renewal/ }).click();
+  await expect(passage).toHaveCount(1);
+  await expect(passage).toContainText("automatically renew");
+  await expect(passage).toBeInViewport();
+  await expect(liability).toHaveAttribute("aria-pressed", "false");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+
+  const picker = page.getByRole("combobox");
+  for (const label of ["Cloud City Hosting", "Sample NDA"]) {
+    await picker.selectOption({ label });
+    await expect(passage).toHaveCount(0);
+    await expect(page.getByRole("button", { pressed: true })).toHaveCount(0);
+  }
+});
+
+for (const quote of ["This clause is absent.", "Confidential Information"]) {
+  test(`unreliable quote keeps its flag readable without a highlight: ${quote}`, async ({ page }) => {
+    // Saved analyses are bundled into the static demo. Alter only this browser's copy.
+    await page.route("**/*.js", async (route) => {
+      const response = await route.fetch();
+      const body = (await response.text()).replace(
+        "each party shall be liable for all damages arising hereunder, whether direct, indirect, incidental, or consequential",
+        quote,
+      );
+      await route.fulfill({ response, body });
+    });
+    await page.goto("/");
+    await page.getByRole("button", { name: /Auto-renewal/ }).click();
+    await expect(page.locator("mark")).toBeInViewport();
+    await page.getByRole("button", { name: /Liability/ }).click();
+    await expect(page.locator("blockquote").filter({ hasText: quote }).first()).toBeVisible();
+    await expect(page.getByRole("status")).toContainText("Could not locate");
+    await expect(page.locator("mark")).toHaveCount(0);
+  });
+}
