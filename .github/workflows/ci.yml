@@ -1,0 +1,83 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  verify:
+    name: Verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - &checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - &python
+        uses: actions/setup-python@v7
+        with:
+          python-version-file: .python-version
+          cache: pip
+      - &pnpm
+        uses: pnpm/setup@v3
+        with:
+          node-version-file: .nvmrc
+          install: false
+      - &install
+        name: Install dependencies and Chromium
+        run: |
+          python -m venv .venv
+          .venv/bin/python -m pip install -r requirements.txt
+          pnpm install --frozen-lockfile
+          pnpm --dir frontend install --frozen-lockfile
+          pnpm --dir frontend exec playwright install chromium --only-shell --with-deps
+
+      - name: Test saved analyses and generation safeguards
+        run: .venv/bin/python -m unittest discover -s tests
+      - name: Check generated API files
+        run: |
+          pnpm gen:types
+          git diff --exit-code -- openapi.json frontend/src/generated/api.d.ts
+      - name: Test the demo and offline editor
+        run: pnpm --dir frontend test
+      # Build last so the standalone frontend build cannot remove _headers.
+      - name: Test the static Worker and check deployment configuration
+        run: |
+          pnpm test:worker
+          pnpm exec wrangler deploy --dry-run
+
+  deploy:
+    name: Deploy
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: production
+      url: https://clause-extractor.t-bendet.com/
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    steps:
+      - *checkout
+      - *python
+      - *pnpm
+      - *install
+      - name: Publish and verify the public demo
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          : "${CLOUDFLARE_ACCOUNT_ID:?Missing production account ID}"
+          : "${CLOUDFLARE_API_TOKEN:?Missing production API token}"
+          pnpm deploy:demo

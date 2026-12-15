@@ -48,6 +48,12 @@ pnpm --dir frontend build
 pnpm --dir frontend preview
 ```
 
+On pull requests to `main`, [CI](.github/workflows/ci.yml) checks the saved
+analyses, generated API types, static demo and stubbed editor without calling
+Claude. Each push to `main` repeats those checks, then publishes the static
+demo to Cloudflare and tests the public site. FastAPI stays local.
+See the [deployment guide](docs/deployment.md) for setup and rollback.
+
 ## Maintain the samples
 
 Register each reviewed contract and response explicitly in
@@ -71,8 +77,6 @@ against the source before committing.
 ```bash
 .venv/bin/python -m scripts.generate_demo cloud_city_hosting_agreement
 ```
-
-For publishing, production checks and rollback, see the [deployment guide](docs/deployment.md).
 
 ## Run the live editor locally
 
