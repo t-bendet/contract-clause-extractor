@@ -43,6 +43,7 @@ function isSampleId(value: string): value is SampleId {
 
 function Demo() {
   const [id, setId] = useState<SampleId>("sample_nda");
+  const [showJson, setShowJson] = useState(false);
   const sample = catalog[id];
   return (
     <>
@@ -63,12 +64,16 @@ function Demo() {
         </select>
         <span id="description" aria-live="polite">{sample.description}</span>
       </div>
-      <Sample key={id} id={id} />
+      <Sample key={id} id={id} showJson={showJson} setShowJson={setShowJson} />
     </>
   );
 }
 
-function Sample({ id }: { id: SampleId }) {
+function Sample({ id, showJson, setShowJson }: {
+  id: SampleId;
+  showJson: boolean;
+  setShowJson: (show: boolean) => void;
+}) {
   const sample = catalog[id];
   const document = documents[`../../samples/${id}.txt`];
   const response = analyses[`./generated/${id}.json`];
@@ -94,7 +99,10 @@ function Sample({ id }: { id: SampleId }) {
             <button
               ref={back}
               className="button secondary back-to-flag"
-              onClick={() => selectedButton.current?.focus()}
+              onClick={() => {
+                flushSync(() => setShowJson(false));
+                selectedButton.current?.focus();
+              }}
             >
               Back to flag
             </button>
@@ -123,6 +131,8 @@ function Sample({ id }: { id: SampleId }) {
       </section>
       <Analysis
         response={response}
+        showJson={showJson}
+        onToggleView={() => setShowJson(!showJson)}
         renderAction={(flag) => {
           const isSelected = selected === flag;
           return (

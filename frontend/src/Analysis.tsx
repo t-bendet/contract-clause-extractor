@@ -1,15 +1,20 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import type { ExtractResponse, RiskFlag } from "./types";
 
 export function Analysis({
   response,
   children,
+  showJson,
+  onToggleView,
   renderAction,
 }: {
   response: ExtractResponse | null;
   children?: ReactNode;
+  showJson?: boolean;
+  onToggleView?: () => void;
   renderAction?: (flag: RiskFlag) => ReactNode;
 }) {
+  const json = showJson && response ? JSON.stringify(response, null, 2) : null;
   return (
     <section className="panel results-panel" aria-labelledby="analysis-title">
       <div className="panel-header">
@@ -21,8 +26,41 @@ export function Analysis({
           </span>
         )}
       </div>
-      {response ? <Results response={response} renderAction={renderAction} /> : children}
+      {response && onToggleView && (
+        <div className="view-actions">
+          <button className="button secondary" onClick={onToggleView}>
+            {showJson ? "View analysis" : "View JSON"}
+          </button>
+          {json && <CopyJson json={json} />}
+        </div>
+      )}
+      {!response ? children : json ? (
+        <pre className="json-response"><code>{json}</code></pre>
+      ) : (
+        <Results response={response} renderAction={renderAction} />
+      )}
     </section>
+  );
+}
+
+function CopyJson({ json }: { json: string }) {
+  const [message, setMessage] = useState("");
+
+  async function copy() {
+    setMessage("");
+    try {
+      await navigator.clipboard.writeText(json);
+      setMessage("Copied JSON.");
+    } catch {
+      setMessage("Clipboard unavailable. Select the JSON below and copy it manually.");
+    }
+  }
+
+  return (
+    <>
+      <button className="button secondary" onClick={copy}>Copy JSON</button>
+      <span role="status">{message}</span>
+    </>
   );
 }
 
